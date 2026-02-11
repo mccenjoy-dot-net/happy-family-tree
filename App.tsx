@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { DEFAULT_FAMILY_TREE_CONFIG, DEFAULT_TEACHING_SEQUENCE, DEFAULT_QUESTION_TEMPLATES, DEFAULT_STATIC_QUESTIONS } from './constants';
 import { DropSlot } from './components/DropSlot';
-import { DraggableMember } from './components/DraggableMember';
+// import { DraggableMember } from './components/DraggableMember'; // Removed as panel is hidden
 import { TreeBackground } from './components/TreeBackground';
 import { SettingsModal } from './components/SettingsModal';
 import { FamilyConnections } from './components/FamilyConnections';
@@ -689,22 +689,7 @@ const App: React.FC = () => {
             </div>
         </div>
 
-        {/* Draggable Members Dock (Build Mode) */}
-        {!isDecorMode && gameMode === 'BUILD' && (
-            <div className="h-32 md:h-40 bg-white/60 backdrop-blur-sm rounded-2xl border-2 border-white/50 shadow-lg p-2 flex items-center gap-2 overflow-x-auto shrink-0 z-40">
-                {config.map(member => (
-                    <DraggableMember 
-                        key={member.id}
-                        id={member.id}
-                        name={getName(member.id)}
-                        imageUrl={generatedImages[member.id]}
-                        isPlaced={!!placedMembers[member.id]}
-                        onGenerateImage={(id) => handleGenerateImage(id)}
-                        isGenerating={genStatus[member.id] === 'loading'}
-                    />
-                ))}
-            </div>
-        )}
+        {/* Draggable Members Dock - HIDDEN AS REQUESTED */}
 
       </main>
 
