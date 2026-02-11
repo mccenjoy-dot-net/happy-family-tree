@@ -13,6 +13,7 @@ interface DropSlotProps {
   isActive: boolean; // if we should show interaction hint
   isCorrect?: boolean; // for feedback
   isWrong?: boolean; // for feedback
+  isLabelHidden?: boolean; // New prop for Challenge Phase 3
 }
 
 export const DropSlot: React.FC<DropSlotProps> = ({ 
@@ -26,7 +27,8 @@ export const DropSlot: React.FC<DropSlotProps> = ({
   onClick,
   isActive,
   isCorrect,
-  isWrong: externalIsWrong
+  isWrong: externalIsWrong,
+  isLabelHidden = false
 }) => {
   const [isOver, setIsOver] = React.useState(false);
   const [dragError, setDragError] = React.useState(false);
@@ -60,19 +62,23 @@ export const DropSlot: React.FC<DropSlotProps> = ({
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    // We delegate the logic to the parent (App.tsx). 
-    // It will decide if the click should do something based on the mode (Quiz vs Decor).
     if (onClick) {
         onClick(accepts);
     }
   };
 
-  // Determine label visibility
-  // Show label if:
-  // 1. Build mode
-  // 2. Teaching mode (isActive is true)
-  // 3. Correctly answered
-  const showLabel = gameMode === 'BUILD' || (gameMode !== 'BUILD' && isActive) || isCorrect;
+  // Label Visibility Logic
+  // 1. If Hidden by Game Logic (Final Blitz) -> Hide unless correct
+  // 2. Otherwise follow standard rules
+  let showLabel = true;
+  if (isLabelHidden) {
+    showLabel = !!isCorrect; // Only show if they guessed it right
+  } else {
+    // Standard rules
+    showLabel = gameMode === 'BUILD' || (gameMode !== 'BUILD' && isActive) || !!isCorrect || true; 
+    // Actually, design says "display all relationship label" initially for Easy/Very Easy phases.
+    // So default is true unless isLabelHidden is strictly true.
+  }
 
   // Animation active only if active and not yet correct
   const isAttentionAnimating = isActive && !isCorrect;
@@ -98,10 +104,6 @@ export const DropSlot: React.FC<DropSlotProps> = ({
       onDrop={handleDrop}
       onClick={handleClick}
     >
-      {/* If we are in build mode, show occupied image. 
-          If in quiz mode, show image if available (even if not strictly "placed" by user, 
-          though usually we want them placed first. We'll show if URL exists for better UX) 
-      */}
       {imageUrl ? (
         <img 
           src={imageUrl} 
@@ -119,10 +121,10 @@ export const DropSlot: React.FC<DropSlotProps> = ({
         absolute -bottom-3 
         bg-white text-amber-900 border-amber-200
         text-xs md:text-sm font-bold px-3 py-1 rounded-full shadow-md border 
-        transition-opacity duration-300 pointer-events-none
-        ${showLabel ? 'opacity-100' : 'opacity-0'}
+        transition-all duration-300 pointer-events-none
+        ${showLabel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}
       `}>
-        {label}
+        {showLabel ? label : '???'}
       </div>
     </div>
   );

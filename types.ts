@@ -1,24 +1,48 @@
 export interface FamilyMemberConfig {
   id: string;
   defaultName: string;
-  relationshipDescription: string; // "Who is father's father?"
-  teachingMessage: string; // "This is {name}..."
+  teachingMessage: string; 
   prompt: string;
   slotId: string;
-  x: number; // percentage 0-100
-  y: number; // percentage 0-100
-  parents?: string[]; // IDs of parents
-  spouse?: string; // ID of spouse (explicit coupling)
-  childrenConnectionY?: number; // percentage 0-100, custom Y position for the horizontal child line
+  x: number;
+  y: number;
+  parents?: string[];
+  spouse?: string;
+  childrenConnectionY?: number;
+  gender?: 'male' | 'female';
+}
+
+export interface QuestionTemplate {
+  id: string; // Unique ID for this specific template variation
+  ruleId: string; // The logic category (e.g., 'parent_father')
+  label: string; // Display name for the rule type
+  template: string; 
+  difficulty: 'VERY_EASY' | 'EASY';
+}
+
+export interface StaticQuestion {
+  id: string;
+  targetMemberId: string; // The ID of the family member this question asks about
+  text: string; // The fixed question text
 }
 
 export type GameMode = 'BUILD' | 'TEACHING' | 'CHALLENGE';
 
+export type ChallengePhase = 'WARM_UP_VERY_EASY' | 'WARM_UP_EASY' | 'FINAL_BLITZ';
+
+export interface QuizQuestion {
+  id: string;
+  targetMemberId: string;
+  text: string;
+  difficulty: 'VERY_EASY' | 'EASY';
+  options?: string[]; // For multiple choice phase
+}
+
 export interface GameState {
-  placedMembers: Record<string, string>; // slotId -> memberId
-  generatedImages: Record<string, string>; // memberId -> base64
-  customNames: Record<string, string>; // memberId -> custom name
-  config: FamilyMemberConfig[]; // Dynamic config
+  placedMembers: Record<string, string>;
+  generatedImages: Record<string, string>;
+  customNames: Record<string, string>;
+  config: FamilyMemberConfig[];
 }
 
 export interface ImageGenerationStatus {
@@ -29,5 +53,6 @@ export interface ExportData {
   config: FamilyMemberConfig[];
   customNames: Record<string, string>;
   teachingSequence: string[];
-  // Images are handled separately in the zip
+  questionTemplates?: QuestionTemplate[];
+  staticQuestions?: StaticQuestion[];
 }

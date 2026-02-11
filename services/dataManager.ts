@@ -1,11 +1,13 @@
 import JSZip from 'jszip';
-import { FamilyMemberConfig } from '../types';
+import { FamilyMemberConfig, QuestionTemplate, StaticQuestion } from '../types';
 
 export const exportDataToZip = async (
   config: FamilyMemberConfig[],
   customNames: Record<string, string>,
   teachingSequence: string[],
-  images: Record<string, string>
+  images: Record<string, string>,
+  questionTemplates?: QuestionTemplate[],
+  staticQuestions?: StaticQuestion[]
 ) => {
   const zip = new JSZip();
   
@@ -14,6 +16,8 @@ export const exportDataToZip = async (
     config,
     customNames,
     teachingSequence,
+    questionTemplates,
+    staticQuestions,
     timestamp: new Date().toISOString()
   };
   zip.file("data.json", JSON.stringify(data, null, 2));
@@ -83,7 +87,9 @@ export const importDataFromZip = async (file: File) => {
         config: data.config,
         customNames: data.customNames,
         teachingSequence: data.teachingSequence,
-        images: newImages
+        images: newImages,
+        questionTemplates: data.questionTemplates,
+        staticQuestions: data.staticQuestions
     };
 
   } catch (e) {
